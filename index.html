@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hamburgers vs AI — the calculator that ends the argument</title>
+<meta name="description" content="A scientifically honest, deeply petty calculator showing AI skeptics how many hamburgers their monthly token habit is actually worth. Spoiler: not many." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍔</text></svg>" />
+<style>
+/* ============================================================
+   HAMBURGERS vs AI — single-file, self-contained, live
+   ============================================================ */
+:root{
+  --bg:#FFF6E9;
+  --bg2:#FFEFD6;
+  --ink:#211A14;
+  --ink-soft:#5C5046;
+  --paper:#FFFFFF;
+  --ketchup:#E23B2E;
+  --ketchup-dark:#B62A20;
+  --mustard:#FFC233;
+  --mustard-deep:#F2A007;
+  --bun:#EBA85B;
+  --bun-dark:#C9863C;
+  --lettuce:#62AE3F;
+  --cheese:#FFB022;
+  --lab:#0FB5A6;
+  --lab-dark:#0a8a7f;
+  --line:#EADFCB;
+  --shadow: 0 18px 40px -18px rgba(60,30,10,.35);
+  --shadow-sm: 0 6px 18px -8px rgba(60,30,10,.30);
+  --display:"Archivo Black","Arial Black",system-ui,sans-serif;
+  --sans:"Archivo",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  --mono:"Space Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --maxw:1180px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--sans);
+  color:var(--ink);
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(255,194,51,.35), transparent 60%),
+    radial-gradient(900px 500px at 0% 5%, rgba(226,59,46,.12), transparent 55%),
+    var(--bg);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+a{color:inherit}
+::selection{background:var(--mustard);color:var(--ink)}
+
+/* floating background bits */
+.bg-bits{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bit{position:absolute;font-family:var(--mono);font-size:13px;color:rgba(33,26,20,.07);font-weight:700;user-select:none;animation:floatUp linear infinite}
+.bit.em{font-size:26px}
+@keyframes floatUp{
+  0%{transform:translateY(20vh) rotate(0deg);opacity:0}
+  10%{opacity:1}
+  90%{opacity:1}
+  100%{transform:translateY(-120vh) rotate(360deg);opacity:0}
+}
+@media (prefers-reduced-motion: reduce){
+  .bit{animation:none;display:none}
+}
+
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px;position:relative;z-index:1}
+
+/* ---------- top nav ---------- */
+nav{position:sticky;top:0;z-index:50;backdrop-filter:saturate(1.2) blur(8px);
+  background:linear-gradient(to bottom, rgba(255,246,233,.92), rgba(255,246,233,.6));
+  border-bottom:2px solid var(--ink);}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 22px;max-width:var(--maxw);margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:18px;letter-spacing:-.5px}
+.brand .vs{color:var(--ketchup)}
+.brand .bot{filter:grayscale(.1)}
+.badge-peer{font-family:var(--mono);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+  background:var(--lab);color:#022;border:2px solid var(--ink);border-radius:999px;padding:4px 10px;transform:rotate(-2deg);
+  box-shadow:2px 2px 0 var(--ink)}
+.nav-cta{font-family:var(--sans);font-weight:800;font-size:14px;background:var(--ketchup);color:#fff;border:2px solid var(--ink);
+  border-radius:999px;padding:8px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .1s, box-shadow .1s;text-decoration:none}
+.nav-cta:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.nav-cta:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+@media(max-width:640px){.badge-peer{display:none}}
+
+/* ---------- hero ---------- */
+header.hero{padding:54px 0 26px;text-align:center;position:relative}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-weight:700;font-size:12.5px;
+  text-transform:uppercase;letter-spacing:1.5px;color:var(--ketchup-dark);background:#fff;border:2px solid var(--ink);
+  padding:6px 14px;border-radius:999px;box-shadow:var(--shadow-sm);margin-bottom:22px}
+.kicker .dot{width:8px;height:8px;border-radius:50%;background:var(--lab);box-shadow:0 0 0 0 rgba(15,181,166,.6);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(15,181,166,.6)}70%{box-shadow:0 0 0 9px rgba(15,181,166,0)}100%{box-shadow:0 0 0 0 rgba(15,181,166,0)}}
+h1.title{font-family:var(--display);font-size:clamp(40px,8vw,92px);line-height:.95;letter-spacing:-2px;margin:0 auto;max-width:14ch}
+h1.title .burgers{color:var(--bun-dark);text-shadow:3px 3px 0 var(--mustard)}
+h1.title .ai{color:var(--ink);background:linear-gradient(180deg,var(--lab),var(--lab-dark));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+h1.title .vs{display:inline-block;color:#fff;background:var(--ketchup);font-size:.55em;padding:.05em .35em;border:3px solid var(--ink);border-radius:14px;transform:rotate(-4deg);box-shadow:4px 4px 0 var(--ink);margin:0 .12em;vertical-align:middle}
+.subtitle{font-size:clamp(16px,2.3vw,21px);color:var(--ink-soft);max-width:60ch;margin:22px auto 0;font-weight:500}
+.subtitle b{color:var(--ink);background:linear-gradient(180deg,transparent 60%, var(--mustard) 60%);padding:0 2px}
+.hero-cta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.btn{font-family:var(--sans);font-weight:800;font-size:16px;border:2.5px solid var(--ink);border-radius:14px;padding:14px 24px;
+  cursor:pointer;box-shadow:4px 4px 0 var(--ink);transition:transform .1s,box-shadow .1s;text-decoration:none;display:inline-flex;align-items:center;gap:9px}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn-primary{background:var(--ketchup);color:#fff}
+.btn-ghost{background:#fff;color:var(--ink)}
+.hero-burgers{font-size:34px;margin-top:30px;letter-spacing:6px;filter:drop-shadow(0 8px 6px rgba(0,0,0,.15))}
+
+/* ---------- calculator ---------- */
+section.calc{padding:28px 0 10px;scroll-margin-top:70px}
+.calc-grid{display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1.05fr);gap:26px;align-items:start}
+@media(max-width:920px){.calc-grid{grid-template-columns:1fr}}
+
+.panel{background:var(--paper);border:2.5px solid var(--ink);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.panel-head{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:2.5px solid var(--ink);background:#fff}
+.panel-head h2{font-family:var(--display);font-size:18px;letter-spacing:-.3px}
+.panel-head .tag{margin-left:auto;font-family:var(--mono);font-size:11px;font-weight:700;color:var(--lab-dark)}
+.panel-body{padding:20px}
+
+.field{margin-bottom:20px}
+.field:last-child{margin-bottom:0}
+.field > label{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink);margin-bottom:10px}
+.field .hint{font-weight:500;text-transform:none;letter-spacing:0;color:var(--ink-soft);font-size:12px;margin-left:auto;font-family:var(--mono)}
+
+/* segmented toggles */
+.seg{display:inline-flex;background:var(--bg2);border:2px solid var(--ink);border-radius:12px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{font-family:var(--sans);font-weight:700;font-size:13px;border:none;background:transparent;color:var(--ink-soft);
+  padding:8px 13px;border-radius:9px;cursor:pointer;transition:all .12s;white-space:nowrap}
+.seg button.on{background:var(--ink);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.seg.metric button.on{background:var(--lab);color:#022}
+
+/* model cards */
+.models{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+.model{position:relative;text-align:left;border:2px solid var(--ink);border-radius:13px;padding:11px 12px;background:#fff;cursor:pointer;transition:transform .1s,box-shadow .1s,background .12s}
+.model:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.model.on{background:var(--mustard);box-shadow:3px 3px 0 var(--ink)}
+.model .vendor{font-family:var(--mono);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-soft)}
+.model.on .vendor{color:var(--ketchup-dark)}
+.model .mname{font-weight:800;font-size:14.5px;line-height:1.15;margin-top:2px}
+.model .wh{font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin-top:6px}
+.model.reasoning .wh{color:var(--ketchup-dark);font-weight:700}
+.model .pick{position:absolute;top:8px;right:9px;width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);background:#fff}
+.model.on .pick{background:var(--ketchup)}
+
+/* slider + number */
+.usage-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.num-input{font-family:var(--mono);font-weight:700;font-size:20px;width:160px;border:2.5px solid var(--ink);border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink)}
+.num-input:focus{outline:none;box-shadow:0 0 0 3px var(--mustard)}
+.unit-lab{font-weight:700;color:var(--ink-soft);font-size:14px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:999px;border:2.5px solid var(--ink);
+  background:linear-gradient(90deg,var(--mustard) var(--fill,30%), #fff var(--fill,30%));margin-top:16px;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #ffd97a, var(--ketchup));border:3px solid var(--ink);box-shadow:2px 2px 0 var(--ink);cursor:grab}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--ketchup);border:3px solid var(--ink);cursor:grab}
+.presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.preset{font-family:var(--sans);font-weight:700;font-size:12px;border:2px solid var(--ink);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;transition:all .1s}
+.preset:hover{background:var(--ink);color:#fff}
+
+/* small grid of selects */
+.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:480px){.mini-grid{grid-template-columns:1fr}}
+
+/* ---------- result card ---------- */
+.result{background:linear-gradient(170deg,#fff, #FFF6E9);position:relative}
+.result .verdict-strip{position:absolute;top:0;left:0;right:0;height:8px;background:linear-gradient(90deg,var(--lettuce),var(--mustard),var(--ketchup))}
+.result-body{padding:26px 22px 24px;text-align:center}
+.result h3{font-family:var(--mono);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.4px;color:var(--ink-soft)}
+.burger-stage{position:relative;width:230px;height:230px;margin:14px auto 6px;display:grid;place-items:center}
+.ring{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring .track{fill:none;stroke:var(--line);stroke-width:13}
+.ring .prog{fill:none;stroke:var(--ketchup);stroke-width:13;stroke-linecap:round;transition:stroke-dashoffset .7s cubic-bezier(.22,1,.36,1)}
+.burger-ico{width:138px;height:138px;filter:drop-shadow(0 10px 8px rgba(0,0,0,.18))}
+.big-num{font-family:var(--display);font-size:clamp(46px,10vw,72px);line-height:1;letter-spacing:-2px;color:var(--ink);margin-top:2px}
+.big-num .suf{font-size:.42em;color:var(--ketchup);vertical-align:middle}
+.big-sub{font-weight:700;font-size:16px;color:var(--ink-soft);margin-top:4px}
+.fraction-pill{display:inline-block;font-family:var(--mono);font-weight:700;font-size:13px;background:var(--ink);color:#fff;border-radius:999px;padding:5px 13px;margin-top:12px}
+.killer{margin-top:18px;background:var(--mustard);border:2.5px solid var(--ink);border-radius:16px;padding:14px 16px;box-shadow:3px 3px 0 var(--ink);font-weight:700;font-size:15.5px;line-height:1.35}
+.killer b{color:var(--ketchup-dark)}
+.roast{margin-top:14px;font-family:var(--sans);font-style:italic;font-weight:600;font-size:15px;color:var(--ink);min-height:1.4em}
+.roast::before{content:"🎤 ";font-style:normal}
+
+/* stat chips */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px;text-align:left}
+@media(max-width:480px){.stats{grid-template-columns:1fr 1fr}}
+.stat{border:2px solid var(--ink);border-radius:13px;padding:11px 12px;background:#fff}
+.stat .k{font-family:var(--mono);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--ink-soft)}
+.stat .v{font-family:var(--display);font-size:21px;letter-spacing:-.5px;margin-top:3px}
+.stat .u{font-size:12px;color:var(--ink-soft);font-weight:700}
+
+/* equivalences */
+.equiv-wrap{margin-top:18px;text-align:left}
+.equiv-wrap .lab{font-family:var(--mono);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--ink-soft);margin-bottom:9px}
+.equivs{display:flex;flex-wrap:wrap;gap:8px}
+.equiv{display:inline-flex;align-items:center;gap:7px;background:var(--bg2);border:2px solid var(--ink);border-radius:999px;padding:7px 12px;font-weight:700;font-size:13px}
+.equiv .e-em{font-size:16px}
+.equiv .e-n{font-family:var(--mono);color:var(--ketchup-dark)}
+
+/* ---------- punchline ticker ---------- */
+.ticker-sec{margin:46px 0 8px;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);background:var(--ketchup);overflow:hidden}
+.ticker{display:flex;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.ticker-track{display:flex;flex-shrink:0;align-items:center;gap:0;white-space:nowrap;animation:scrollX 42s linear infinite}
+.ticker:hover .ticker-track{animation-play-state:paused}
+.ticker-item{display:inline-flex;align-items:center;gap:12px;padding:16px 0;color:#fff;font-family:var(--display);font-size:clamp(15px,2.2vw,21px);letter-spacing:-.3px}
+.ticker-item .sep{margin:0 26px;font-size:18px;filter:grayscale(.2)}
+@keyframes scrollX{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion: reduce){.ticker-track{animation:none;flex-wrap:wrap;white-space:normal;gap:10px 0;justify-content:center}}
+
+/* ---------- comparison ---------- */
+section.compare{padding:50px 0 10px;scroll-margin-top:70px}
+.sec-head{text-align:center;margin-bottom:26px}
+.sec-head h2{font-family:var(--display);font-size:clamp(28px,5vw,46px);letter-spacing:-1px}
+.sec-head p{color:var(--ink-soft);font-size:16px;font-weight:500;max-width:60ch;margin:10px auto 0}
+.chart{background:var(--paper);border:2.5px solid var(--ink);border-radius:22px;box-shadow:var(--shadow);padding:22px}
+.chart .bars{display:flex;flex-direction:column;gap:13px;margin-top:6px}
+.bar-row{display:grid;grid-template-columns:138px 1fr;gap:12px;align-items:center}
+@media(max-width:560px){.bar-row{grid-template-columns:96px 1fr}}
+.bar-row .bl{font-weight:800;font-size:13.5px;line-height:1.1}
+.bar-row .bl span{display:block;font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--ink-soft)}
+.bar-row .bl .you{display:inline;color:var(--ketchup-dark);font-family:var(--mono);font-size:10px;margin-left:4px}
+.bar-track{position:relative;height:34px;background:var(--bg2);border:2px solid var(--ink);border-radius:9px;overflow:hidden}
+.bar-fill{position:absolute;left:0;top:0;bottom:0;border-right:2px solid var(--ink);border-radius:0 7px 7px 0;
+  background:repeating-linear-gradient(45deg,var(--mustard),var(--mustard) 10px,var(--mustard-deep) 10px,var(--mustard-deep) 20px);
+  transition:width .8s cubic-bezier(.22,1,.36,1);min-width:2px}
+.bar-fill.sel{background:repeating-linear-gradient(45deg,var(--ketchup),var(--ketchup) 10px,var(--ketchup-dark) 10px,var(--ketchup-dark) 20px)}
+.bar-val{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-weight:700;font-size:12px;color:var(--ink)}
+.bar-row.ref{padding-bottom:11px;margin-bottom:3px;border-bottom:2px dashed var(--line)}
+.bar-row.ref .bl{color:var(--ketchup-dark)}
+.bar-fill.refbar{background:repeating-linear-gradient(45deg,var(--ketchup),var(--ketchup) 11px,var(--ketchup-dark) 11px,var(--ketchup-dark) 22px);border-color:var(--ink)}
+.chart-note{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);margin-top:16px;text-align:center}
+
+/* ---------- methodology / receipts ---------- */
+section.receipts{padding:54px 0}
+.receipt-card{background:var(--ink);color:#FFF6E9;border-radius:22px;padding:30px;border:2.5px solid var(--ink);box-shadow:var(--shadow)}
+.receipt-card h2{font-family:var(--display);font-size:clamp(26px,4.5vw,40px);letter-spacing:-1px;color:#fff}
+.receipt-card h2 .sub{display:block;font-family:var(--mono);font-size:13px;font-weight:700;color:var(--mustard);letter-spacing:1px;margin-top:6px}
+.method{font-size:15px;line-height:1.7;color:#EADFCB;margin-top:16px;max-width:75ch}
+.method b{color:#fff}
+.acc{margin-top:22px;border-top:1px solid rgba(255,255,255,.18)}
+.acc details{border-bottom:1px solid rgba(255,255,255,.18)}
+.acc summary{cursor:pointer;list-style:none;padding:15px 4px;font-weight:800;font-size:15.5px;display:flex;align-items:center;gap:10px}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary .chev{margin-left:auto;transition:transform .2s;color:var(--mustard)}
+.acc details[open] summary .chev{transform:rotate(90deg)}
+.acc .acc-body{padding:0 4px 18px;color:#EADFCB;font-size:14.5px;line-height:1.65}
+.acc .acc-body code{font-family:var(--mono);background:rgba(255,255,255,.1);padding:2px 6px;border-radius:6px;font-size:13px}
+.cites{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+@media(max-width:620px){.cites{grid-template-columns:1fr}}
+.cite{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:12px 14px}
+.cite .ct{font-weight:800;font-size:14px;color:#fff}
+.cite .cs{font-size:12.5px;color:#C9BBA6;margin-top:3px}
+.cite a{color:var(--mustard);font-family:var(--mono);font-size:11.5px;word-break:break-all}
+
+/* ---------- footer ---------- */
+footer{padding:40px 0 60px;text-align:center}
+.share-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:22px}
+.disc{font-family:var(--mono);font-size:12px;color:var(--ink-soft);max-width:64ch;margin:0 auto;line-height:1.6}
+.disc b{color:var(--ink)}
+.byline{font-weight:800;font-size:15px;color:var(--ink);margin:0 auto 14px}
+.byline b{background:linear-gradient(180deg,transparent 62%, var(--mustard) 62%);padding:0 3px}
+.foot-burger{font-size:30px;margin-bottom:14px}
+
+/* share modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(33,26,20,.62);backdrop-filter:blur(4px);z-index:90;display:grid;place-items:center;padding:18px}
+.modal-overlay[hidden]{display:none}
+.modal{background:var(--paper);border:2.5px solid var(--ink);border-radius:20px;box-shadow:var(--shadow);max-width:700px;width:100%;padding:22px;position:relative;max-height:92vh;overflow:auto}
+.modal h3{font-family:var(--display);font-size:20px;margin-bottom:14px;padding-right:36px}
+.modal canvas{width:100%;height:auto;border:2.5px solid var(--ink);border-radius:12px;display:block;box-shadow:var(--shadow-sm)}
+.modal-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.modal-actions .btn{font-size:14px;padding:11px 16px}
+.modal-close{position:absolute;top:12px;right:12px;border:2px solid var(--ink);background:#fff;border-radius:50%;width:34px;height:34px;cursor:pointer;font-weight:800;font-size:14px;line-height:1}
+.modal-hint{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);margin-top:12px;line-height:1.5}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;
+  padding:13px 20px;border-radius:14px;font-weight:700;z-index:99;box-shadow:var(--shadow);transition:transform .35s cubic-bezier(.22,1,.36,1);border:2px solid var(--mustard)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* number flash */
+.flash{animation:flash .5s ease}
+@keyframes flash{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+
+/* ---------- focus visibility (keyboard users) ---------- */
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:8px}
+.nav-cta:focus-visible,.preset:focus-visible,#receipts .btn:focus-visible,.acc summary:focus-visible{outline-color:#fff;box-shadow:0 0 0 5px var(--ink)}
+input[type=range]:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.skip-link{position:absolute;left:8px;top:-48px;z-index:100;background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;transition:top .15s}
+.skip-link:focus{top:8px}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .kicker .dot{animation:none}
+  .ring .prog{transition:none}
+  .bar-fill{transition:none}
+  .flash{animation:none}
+}
+
+/* ---------- mobile polish ---------- */
+@media(max-width:640px){
+  .nav-in{padding:10px 16px}
+  .brand{font-size:15px;gap:7px}
+  .nav-cta{font-size:12.5px;padding:7px 12px;white-space:nowrap}
+  .wrap{padding:0 16px}
+  header.hero{padding:36px 0 18px}
+  /* WCAG 44px tap targets */
+  .preset{min-height:44px;display:inline-flex;align-items:center}
+  .seg button{min-height:44px;display:inline-flex;align-items:center}
+}
+@media(max-width:560px){
+  h1.title{font-size:clamp(33px,10.5vw,60px);max-width:100%;letter-spacing:-1px;line-height:1}
+  h1.title .vs{font-size:.5em;margin:0 .08em;border-width:2.5px;box-shadow:3px 3px 0 var(--ink)}
+  .hero-cta-row .btn{width:100%;justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<a href="#calculator" class="skip-link">Skip to the calculator</a>
+<div class="bg-bits" id="bgBits" aria-hidden="true"></div>
+
+<nav>
+  <div class="nav-in">
+    <div class="brand"><span aria-hidden="true">🍔</span> <span>Hamburgers</span> <span class="vs">vs</span> <span class="bot" aria-hidden="true">🤖</span></div>
+    <span class="badge-peer">backed by real, cited science 🔬</span>
+    <a href="#calculator" class="nav-cta">Run the numbers →</a>
+  </div>
+</nav>
+
+<header class="hero wrap">
+  <span class="kicker"><span class="dot"></span> Live calculator · v1.0 · updated 2026</span>
+  <h1 class="title"><span class="burgers">Hamburgers</span> <span class="vs">vs</span> <span class="ai">AI</span></h1>
+  <p class="subtitle">We've all heard that AI is thirsty for energy — totally fair to wonder! So let's actually measure it: how does a <b>whole month</b> of your chatbot habit stack up against one humble <b>hamburger</b>? You might want a magnifying glass. 🍔</p>
+  <div class="hero-cta-row">
+    <a href="#calculator" class="btn btn-primary">🔬 Calculate my burger debt</a>
+    <a href="#receipts" class="btn btn-ghost">📚 Show me the receipts</a>
+  </div>
+  <div class="hero-burgers" aria-hidden="true">🍔🍟🥤 &nbsp;⚡ &nbsp;🤖💬</div>
+</header>
+
+<main id="main">
+
+<!-- ============ CALCULATOR ============ -->
+<section class="calc wrap" id="calculator">
+  <div class="calc-grid">
+    <!-- CONTROLS -->
+    <div class="panel">
+      <div class="panel-head"><h2>🧪 The Experiment</h2><span class="tag" id="liveTag">● live</span></div>
+      <div class="panel-body">
+
+        <div class="field">
+          <label>1 · Pick your model <span class="hint" id="modelHint">Wh per message</span></label>
+          <div class="models" id="models"></div>
+        </div>
+
+        <div class="field">
+          <label>2 · How much do you actually use it?</label>
+          <div class="seg" id="usageMode" role="group" aria-label="Usage input mode" style="margin-bottom:14px">
+            <button data-mode="queries" class="on" aria-pressed="true">💬 Messages / day</button>
+            <button data-mode="tokens" aria-pressed="false">🔡 Tokens / month</button>
+          </div>
+          <div class="usage-row">
+            <input type="text" inputmode="numeric" class="num-input" id="usageNum" value="50" />
+            <span class="unit-lab" id="usageUnit">messages per day</span>
+          </div>
+          <input type="range" id="usageRange" min="1" max="2000" value="50" />
+          <div class="presets" id="presets"></div>
+        </div>
+
+        <div class="mini-grid">
+          <div class="field" style="margin-bottom:0">
+            <label>3 · Measure</label>
+            <div class="seg metric" id="metric" role="group" aria-label="Measure carbon or water">
+              <button data-metric="carbon" class="on" aria-pressed="true">🔥 Carbon</button>
+              <button data-metric="water" aria-pressed="false">💧 Water</button>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label>4 · Power grid</label>
+            <div class="seg" id="region" role="group" aria-label="Electricity grid region">
+              <button data-region="global" class="on" aria-pressed="true">🌍 World</button>
+              <button data-region="us" aria-pressed="false">🇺🇸 US</button>
+              <button data-region="eu" aria-pressed="false">🇪🇺 EU</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:20px;margin-bottom:0">
+          <label>5 · Compare against</label>
+          <div class="seg" id="burgerKind"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RESULT -->
+    <div class="panel result">
+      <div class="verdict-strip"></div>
+      <div class="result-body">
+        <div role="status" aria-live="polite">
+        <h3 id="resultLabel">Your monthly AI habit equals…</h3>
+        <div class="burger-stage">
+          <svg class="ring" viewBox="0 0 200 200">
+            <circle class="track" cx="100" cy="100" r="90"></circle>
+            <circle class="prog" id="ring" cx="100" cy="100" r="90" stroke-dasharray="565.5" stroke-dashoffset="565.5"></circle>
+          </svg>
+          <div class="burger-ico" id="burgerIco"></div>
+        </div>
+        <div class="big-num" aria-hidden="true"><span id="bigNum">0</span><span class="suf"> 🍔</span></div>
+        <div class="big-sub" id="bigSub">hamburgers of carbon, per month</div>
+        <div class="fraction-pill" id="fraction">that's 1 burger every — </div>
+
+        <div class="killer" id="killer"></div>
+        <div class="roast" id="roast"></div>
+        </div><!-- /aria-live verdict -->
+
+        <div class="stats" id="stats"></div>
+
+        <div class="equiv-wrap">
+          <div class="lab" id="equivLab">…which is also equal to</div>
+          <div class="equivs" id="equivs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PUNCHLINE TICKER ============ -->
+<section class="ticker-sec" aria-hidden="true">
+  <div class="ticker" id="ticker"><div class="ticker-track" id="tickerTrack"></div></div>
+</section>
+
+<!-- ============ COMPARISON ============ -->
+<section class="compare wrap" id="compare">
+  <div class="sec-head">
+    <h2>Same usage. Every model. One hamburger. 🍔</h2>
+    <p>Each bar is how many hamburgers' worth of <span id="cmpMetricWord">carbon</span> your selected usage burns through in a month, by model. The big red bar up top is <b>one whole burger</b>. Squint.</p>
+  </div>
+  <div class="chart">
+    <div class="bars" id="bars"></div>
+    <div class="chart-note" id="chartNote"></div>
+  </div>
+</section>
+
+<!-- ============ RECEIPTS ============ -->
+<section class="receipts wrap" id="receipts">
+  <div class="receipt-card">
+    <h2>The Receipts <span class="sub">// because "trust me bro" is their move, not ours</span></h2>
+    <p class="method" id="methodNote"></p>
+
+    <div class="acc" id="acc">
+      <details open>
+        <summary>🧮 How the math works <span class="chev">▸</span></summary>
+        <div class="acc-body">
+          <p>We take your usage → estimate <b>electricity</b> (Wh per message × messages; the per-query figures already include data-center overhead / <code>PUE</code>) → convert to <b>carbon</b> (grid intensity, <code>gCO₂e/kWh</code>) and <b>water</b> (data-center cooling + power, <code>L/kWh</code>). Then we divide by one hamburger's footprint. That's the whole trick.</p>
+          <p style="margin-top:10px">Per message of the selected model: <span id="perMsg" style="font-family:var(--mono);color:var(--mustard)"></span></p>
+        </div>
+      </details>
+      <details>
+        <summary>📊 Model energy assumptions <span class="chev">▸</span></summary>
+        <div class="acc-body" id="modelTable"></div>
+      </details>
+      <details>
+        <summary>📚 Sources we actually read <span class="chev">▸</span></summary>
+        <div class="acc-body"><div class="cites" id="cites"></div></div>
+      </details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <div class="foot-burger" aria-hidden="true">🍔⚖️🤖</div>
+  <div class="share-row">
+    <button class="btn btn-primary" id="imgBtn">📸 Make a shareable image</button>
+    <button class="btn btn-ghost" id="shareBtn">📋 Copy the caption</button>
+  </div>
+  <p class="byline">Made with 🍔 &amp; curiosity by <b>Pawan Seshadri Venkatesh</b></p>
+  <p class="disc"><b>Disclaimer:</b> This is a light-hearted, order-of-magnitude comparison built on real, cited sources — but most AI energy figures are <i>estimates</i> with genuinely wide error bars (only Google's Gemini number is first-party measured). AI's <i>aggregate</i> footprint — training plus millions of users plus the data-center buildout — is a real and serious conversation. The narrower point here is simply that <b>one person's individual chatbot usage is tiny next to everyday choices like a burger.</b> Not financial, dietary, or environmental advice — just for fun. Check the math (it's all in <a href="#receipts" style="color:var(--ketchup-dark)">The Receipts</a>) before you post.</p>
+</footer>
+
+<div class="modal-overlay" id="shareModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Shareable image">
+    <button class="modal-close" id="shareClose" aria-label="Close">✕</button>
+    <h3>Your shareable card 📸</h3>
+    <canvas id="shareCanvas" width="1200" height="630"></canvas>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="dlCard">⬇️ Download PNG</button>
+      <button class="btn btn-ghost" id="copyCard">📋 Copy image</button>
+      <button class="btn btn-ghost" id="copyCaption">💬 Copy caption</button>
+    </div>
+    <p class="modal-hint">Right-click to save too. The drafted caption is one tap away — then drop the image into your post.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   DATA  —  swapped in from the research workflow (cited below).
+   All numbers are central estimates; ranges are wide. See "Receipts".
+   ============================================================ */
+const DATA = {
+  models: [
+    { id:"gpt-5-5",         name:"GPT-5.5",                vendor:"OpenAI",    tier:"flagship",  whPerQuery:0.7,  whPer1kTokens:1.0, basis:"estimate",  sourceLabel:"Extrapolated from Epoch AI's 0.3 Wh GPT-4o estimate (which converges with Sam Altman's disclosed 0.34 Wh), scaled ~2–3x for a 2026 frontier model.", sourceUrl:"https://epoch.ai/gradient-updates/how-much-energy-does-chatgpt-use", note:"Estimate — OpenAI publishes no per-query figure. Scaled up from Epoch AI's 0.3 Wh GPT-4o anchor, which lines up with Sam Altman's disclosed 0.34 Wh." },
+    { id:"gpt-5-5-pro",     name:"GPT-5.5 Pro (thinking)", vendor:"OpenAI",    tier:"reasoning", whPerQuery:4,    whPer1kTokens:3.0, basis:"estimate",  sourceLabel:"Standard GPT-5.5 estimate × a reported 5–12x reasoning multiplier; ~40 Wh extended-thinking ceiling (URI AI Lab, via Tom's Hardware).", sourceUrl:"https://www.tomshardware.com/tech-industry/artificial-intelligence/chatgpt-5-power-consumption-could-be-as-much-as-eight-times-higher-than-gpt-4-research-institute-estimates-medium-sized-gpt-5-response-can-consume-up-to-40-watt-hours-of-electricity", note:"Estimate — applies a reported 5–12x reasoning multiplier to standard GPT-5.5, with a ~40 Wh extended-thinking ceiling." },
+    { id:"opus-4-8",        name:"Claude Opus 4.8",        vendor:"Anthropic", tier:"flagship",  whPerQuery:4,    whPer1kTokens:2.5, basis:"estimate",  sourceLabel:"Extrapolated upward from Jegham et al. 2025's measured Claude-3.7-Sonnet (~2.8 Wh on a verbose 1k-token prompt) for a larger flagship.", sourceUrl:"https://arxiv.org/abs/2505.09598", note:"Estimate — Anthropic discloses nothing; scaled up from Jegham et al.'s Sonnet-class benchmark for a bigger flagship. Likely upper-leaning." },
+    { id:"sonnet-4-6",      name:"Claude Sonnet 4.6",      vendor:"Anthropic", tier:"mid",       whPerQuery:1.0,  whPer1kTokens:1.0, basis:"estimate",  sourceLabel:"Anchored to Jegham et al. 2025's measured Claude-3.7-Sonnet (0.84 Wh for a short chat).", sourceUrl:"https://arxiv.org/abs/2505.09598", note:"Estimate anchored to Jegham et al.'s measured Claude-3.7-Sonnet (~0.84 Wh short chat) — the nearest real benchmark." },
+    { id:"haiku-4-5",       name:"Claude Haiku 4.5",       vendor:"Anthropic", tier:"small",     whPerQuery:0.3,  whPer1kTokens:0.4, basis:"estimate",  sourceLabel:"Jegham et al. 2025 Sonnet anchor scaled down for the small/fast tier.", sourceUrl:"https://arxiv.org/abs/2505.09598", note:"Estimate — scaled down from the Jegham et al. Sonnet anchor for Anthropic's smallest, fastest model." },
+    { id:"gemini-3-1-pro",  name:"Gemini 3.1 Pro",         vendor:"Google",    tier:"flagship",  whPerQuery:0.6,  whPer1kTokens:0.8, basis:"estimate",  sourceLabel:"Placed ~2–3x above Google's measured 0.24 Wh median (arXiv:2508.15734) for a larger reasoning-capable flagship.", sourceUrl:"https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference", note:"Estimate — Google discloses no per-model figure; placed ~2–3x above their measured 0.24 Wh median for a heavier flagship." },
+    { id:"gemini-3-flash",  name:"Gemini 3 Flash",         vendor:"Google",    tier:"small",     whPerQuery:0.24, whPer1kTokens:0.3, basis:"measured",  sourceLabel:"Google, 'Measuring the environmental impact of delivering AI at Google Scale' (Aug 2025, arXiv:2508.15734) — 0.24 Wh full-stack median Gemini text prompt.", sourceUrl:"https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference", note:"MEASURED — Google's first-party full-stack 0.24 Wh median text prompt. The only directly measured number in this entire list." },
+    { id:"grok-4-3",        name:"Grok 4.3",               vendor:"xAI",       tier:"flagship",  whPerQuery:1.0,  whPer1kTokens:1.2, basis:"estimate",  sourceLabel:"By analogy to flagship-class models in Jegham et al. 2025; xAI publishes no energy figure.", sourceUrl:"https://arxiv.org/abs/2505.09598", note:"Estimate — xAI discloses nothing; placed in the flagship band of comparable models from Jegham et al. 2025." },
+    { id:"llama-4-maverick",name:"Llama 4 Maverick",       vendor:"Meta",      tier:"open",      whPerQuery:0.5,  whPer1kTokens:0.6, basis:"estimate",  sourceLabel:"Anchored to Jegham et al. 2025's measured Llama-3.3-70B (0.24 Wh short), adjusted for Maverick's 17B-active MoE.", sourceUrl:"https://arxiv.org/abs/2505.09598", note:"Estimate — based on measured Llama-3.3-70B, adjusted for Maverick's MoE (~17B active params). Very serving-stack dependent." },
+    { id:"qwen-3-7-max",    name:"Qwen 3.7 Max",           vendor:"Alibaba",   tier:"open",      whPerQuery:0.7,  whPer1kTokens:0.8, basis:"estimate",  sourceLabel:"Inferred from the open Qwen MoE family (~397B/17B active) and Jegham et al.'s medium-prompt band.", sourceUrl:"https://arxiv.org/abs/2505.09598", note:"Estimate — Qwen 3.7 Max's true size is undisclosed; inferred from the open Qwen MoE family. Highly serving-stack dependent." },
+    { id:"deepseek-v3-2",   name:"DeepSeek V3.2",          vendor:"DeepSeek",  tier:"open",      whPerQuery:1.8,  whPer1kTokens:1.0, basis:"benchmark", sourceLabel:"Jegham et al. 2025 measured DeepSeek-V3 (2.17 Wh medium prompt), nudged down for V3.2's sparse-attention gains.", sourceUrl:"https://arxiv.org/abs/2505.09598", note:"Benchmark-based — from Jegham et al.'s measured DeepSeek-V3 (2.17 Wh medium), nudged down for V3.2 efficiency in standard mode." },
+    { id:"deepseek-r1",     name:"DeepSeek-R1 (reasoning)",vendor:"DeepSeek",  tier:"reasoning", whPerQuery:10,   whPer1kTokens:2.5, basis:"benchmark", sourceLabel:"Jegham et al. 2025 measured DeepSeek-R1 (2.4–7.4 Wh on standardized prompts); ~10 Wh typical, ~33 Wh tail for long reasoning chains.", sourceUrl:"https://arxiv.org/abs/2505.09598", note:"Peer-reviewed benchmark — Jegham et al. measure 2.4–7.4 Wh on standard prompts; ~10 Wh typical, ~33 Wh for long reasoning chains." }
+  ],
+  carbon: { gridGCO2PerKwhGlobal:445, gridGCO2PerKwhUS:384, gridGCO2PerKwhEU:213, pue:1.1,
+    note:"2024 central values: global 445 gCO2e/kWh (IEA Electricity 2025, combustion), US 384 and EU 213 (Ember Global Electricity Review 2024). PUE 1.1 reflects a best-in-class hyperscaler fleet (Google ~1.09); the generic data-center average is ~1.5." },
+  water: { litersPerKwh:3.44,
+    note:"Combined WUE 3.44 L/kWh = on-site cooling 0.30 + off-site power generation 3.14 (Jegham et al.) — roughly 1–3 mL per typical text query. Google's first-party 0.26 mL counts on-site cooling ONLY and understates a cooling+power scope by 3–4x. NB: a burger's water is ~90% green (rain) water; data-center water is mostly treated blue water, so liter-for-liter actually flatters AI." },
+  burgers: [
+    { id:"beef",   name:"Beef burger",        co2eKg:11,   waterLiters:2400, landM2:28.7 },
+    { id:"chicken",name:"Chicken burger",     co2eKg:1.1,  waterLiters:650,  landM2:2.1 },
+    { id:"plant",  name:"Plant-based burger", co2eKg:0.4,  waterLiters:150,  landM2:1 }
+  ],
+  equivalences: { kgCo2PerKmCar:0.17, kwhPerPhoneCharge:0.012, whPerGoogleSearch:0.3,
+    litersPerShower:65, litersPerFlush:6, kgCo2PerKettleBoil:0.045 },
+  citations: [
+    { label:"Gemini per-query energy — 0.24 Wh MEASURED median text prompt (Aug 2025, data from May 2025)", source:"Google, 'Measuring the environmental impact of delivering AI at Google Scale' (arXiv:2508.15734)", url:"https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference" },
+    { label:"~0.3 Wh per typical ChatGPT / GPT-4o query — the bedrock independent estimate", source:"Epoch AI (Josh You), 'How much energy does ChatGPT use?' (2025)", url:"https://epoch.ai/gradient-updates/how-much-energy-does-chatgpt-use" },
+    { label:"Sam Altman's disclosed ~0.34 Wh per ChatGPT query (converges with Epoch)", source:"Data Center Dynamics, reporting 'The Gentle Singularity' (Jun 2025)", url:"https://www.datacenterdynamics.com/en/news/sam-altman-chatgpt-queries-consume-034-watt-hours-of-electricity-and-0000085-gallons-of-water/" },
+    { label:"Peer-reviewed per-query benchmark — Claude, Llama, DeepSeek-V3/R1 (the anchor for most estimates here)", source:"Jegham et al. 2025, 'How Hungry is AI?' (arXiv:2505.09598)", url:"https://arxiv.org/abs/2505.09598" },
+    { label:"GPT-5 reasoning-mode ceiling (~40 Wh extended thinking)", source:"University of Rhode Island AI Lab, via Tom's Hardware (used as a ceiling, not an average)", url:"https://www.tomshardware.com/tech-industry/artificial-intelligence/chatgpt-5-power-consumption-could-be-as-much-as-eight-times-higher-than-gpt-4-research-institute-estimates-medium-sized-gpt-5-response-can-consume-up-to-40-watt-hours-of-electricity" },
+    { label:"Original 2023 ChatGPT energy figure (~2.9 Wh/request) — legacy context", source:"de Vries, 'The growing energy footprint of artificial intelligence', Joule (2023)", url:"https://doi.org/10.1016/j.joule.2023.09.004" },
+    { label:"Data-center water-use methodology (~500 mL per 20–50 queries)", source:"Li, Yang, Islam & Ren, 'Making AI Less Thirsty' (UC Riverside, 2023; CACM 2025)", url:"https://arxiv.org/abs/2304.03271" },
+    { label:"Grid carbon intensity 2024 — global 445 (IEA combustion), US 384, EU 213 (Ember)", source:"IEA Electricity 2025 & Ember Global Electricity Review 2024", url:"https://ember-energy.org/latest-insights/global-electricity-review-2024/" },
+    { label:"Beef carbon & land footprint (~99.5 kg CO₂e/kg beef-herd → ~11 kg per 113 g patty)", source:"Poore & Nemecek (2018), Science, via Our World in Data", url:"https://ourworldindata.org/grapher/ghg-per-kg-poore" },
+    { label:"Beef water footprint (15,400 L/kg → ~2,400 L per burger, ~94% green/rainwater)", source:"Mekonnen & Hoekstra (2012), Ecosystems 15:401–415", url:"https://link.springer.com/article/10.1007/s10021-011-9517-8" },
+    { label:"June 2026 model lineup, sizes & rankings", source:"Artificial Analysis Intelligence Index", url:"https://artificialanalysis.ai/" }
+  ],
+  funnyCopy: {
+    heroTitle:"Hamburgers vs. AI",
+    heroSub:"You worried about your chatbot melting the ice caps. Meanwhile a cow is sitting on 2,400 liters of water and laughing at you. Let's do the math.",
+    punchlines:[
+      "Your entire month of AI prompts didn't even finish the pickle.",
+      "That cow drank a swimming pool. Your GPT query sipped a teardrop.",
+      "One burger ≈ 11 kg CO₂e. Your AI habit rounds to a rounding error.",
+      "A beef patty carries the carbon of tens of thousands of chatbot questions. Go off, though.",
+      "Reasoning models cost more energy, sure. Still less than the bun.",
+      "Ask a frontier model a question every second for a year — still fewer burgers than one barbecue.",
+      "2,400 liters of water per burger. Your query: two milliliters. That's not a typo.",
+      "The data center isn't the problem. The drive-thru is."
+    ],
+    verdictRoasts:[
+      "You used less than one bite of a burger. The cow is unbothered. So should you be.",
+      "Congratulations — your AI footprint is statistically indistinguishable from zero burgers.",
+      "You'd need to send that many prompts every day until the heat death of the universe to equal one cookout.",
+      "Still under one burger. At this rate the planet owes YOU a refund.",
+      "Even your 'heavy' usage is a garnish next to a single quarter-pounder.",
+      "Half a burger? You absolute eco-villain. (Kidding. It's nothing. Eat the salad and chill.)",
+      "If you actually crossed one whole burger, screenshot it — you've earned a place in calculator folklore."
+    ]
+  },
+  methodologyNote:"Honesty first: only Google's Gemini figure (0.24 Wh) is a first-party, directly MEASURED number — every other model figure here is an independent estimate or a peer-reviewed third-party benchmark (Epoch AI, Sam Altman's disclosed 0.34 Wh, Jegham et al. 2025), not a vendor measurement. We deliberately avoided the inflated 18–40 Wh blog figures for standard chats and used them only as reasoning-mode ceilings. All of these carry wide error bars — per-query energy swings several-fold with prompt length, output tokens, batching and serving hardware, and reasoning models range across an order of magnitude. Burger footprints use Poore & Nemecek 2018 (beef-herd ~99.5 kg CO₂e/kg → ~11 kg per 113 g patty) and Mekonnen & Hoekstra 2012 (~2,400 L per burger, ~94% of it green/rainwater — versus data centers' mostly-treated blue water, which actually flatters AI). Grid intensities are 2024 values (IEA/Ember); PUE and WUE are best-in-class hyperscaler figures. Treat the whole thing as honest order-of-magnitude guidance, not precise accounting — and remember AI's real story is aggregate (training + fleet-wide buildout), which this per-user view deliberately doesn't capture."
+};
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const DAYS_PER_MONTH = 30.44;
+const state = {
+  modelId: "gpt-5-5",
+  usageMode: "queries",   // queries | tokens
+  queriesPerDay: 50,
+  tokensPerMonth: 1500000,
+  region: "global",
+  metric: "carbon",       // carbon | water
+  burgerId: "beef"
+};
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const reduceMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const model = () => DATA.models.find(m => m.id === state.modelId);
+const burger = () => DATA.burgers.find(b => b.id === state.burgerId);
+const gridCO2 = () => state.region === "us" ? DATA.carbon.gridGCO2PerKwhUS
+                  : state.region === "eu" ? DATA.carbon.gridGCO2PerKwhEU
+                  : DATA.carbon.gridGCO2PerKwhGlobal;
+
+function fmt(n, maxFrac){
+  if(!isFinite(n)) return "∞";
+  if(n === 0) return "0";
+  const abs = Math.abs(n);
+  let d = maxFrac != null ? maxFrac : (abs >= 1000 ? 0 : abs >= 100 ? 0 : abs >= 10 ? 1 : abs >= 1 ? 2 : abs >= 0.01 ? 3 : abs >= 0.0001 ? 5 : 7);
+  return n.toLocaleString("en-US",{maximumFractionDigits:d, minimumFractionDigits:0});
+}
+function fmtBig(n){
+  const abs = Math.abs(n);
+  if(abs >= 1e12) return fmt(n/1e12,2)+" trillion";
+  if(abs >= 1e9)  return fmt(n/1e9,2)+" billion";
+  if(abs >= 1e6)  return fmt(n/1e6,2)+" million";
+  if(abs >= 1e4)  return fmt(n,0);
+  return fmt(n);
+}
+function humanDuration(months){
+  if(!isFinite(months)) return "never";
+  const plural = (v,u)=> v + (v==="1" ? " "+u : " "+u+"s");
+  const years = months/12;
+  if(years >= 1000) return fmt(years/1000,1)+"k years";
+  if(years >= 1) return plural(fmt(years,years>=10?0:1),"year");
+  const days = months*DAYS_PER_MONTH;
+  if(days >= 1) return plural(fmt(days,days>=10?0:1),"day");
+  const hours = days*24;
+  if(hours >= 1) return plural(fmt(hours,1),"hour");
+  return plural(fmt(hours*60,0),"minute");
+}
+
+/* ============================================================
+   CORE CALCULATION
+   ============================================================ */
+const TOKENS_PER_MSG = 700;   // rough tokens in one typical chat turn
+function compute(){
+  const m = model();
+  // The published per-query Wh figures already include data-center overhead
+  // (Google's is measured full-stack), so we do NOT multiply by PUE again.
+  let monthlyMessages, monthlyKwh;
+
+  if(state.usageMode === "queries"){
+    monthlyMessages = state.queriesPerDay * DAYS_PER_MONTH;
+    monthlyKwh = monthlyMessages * (m.whPerQuery/1000);
+  } else {
+    const kTokens = state.tokensPerMonth / 1000;
+    monthlyKwh = kTokens * (m.whPer1kTokens/1000);
+    monthlyMessages = state.tokensPerMonth / TOKENS_PER_MSG;
+  }
+
+  const co2kg = monthlyKwh * (gridCO2()/1000);     // kWh * kg/kWh
+  const waterL = monthlyKwh * DATA.water.litersPerKwh;
+
+  const b = burger();
+  const burgersCarbon = co2kg / b.co2eKg;
+  const burgersWater  = waterL / b.waterLiters;
+  const burgers = state.metric === "carbon" ? burgersCarbon : burgersWater;
+
+  // per-message footprint — derived from the SAME energy model as monthlyKwh,
+  // so messagesPerBurger stays consistent with the displayed pace in both modes.
+  const kwhPerMsg = state.usageMode === "tokens"
+    ? (m.whPer1kTokens/1000) * (TOKENS_PER_MSG/1000)
+    : (m.whPerQuery/1000);
+  const co2PerMsg = kwhPerMsg * (gridCO2()/1000);
+  const waterPerMsg = kwhPerMsg * DATA.water.litersPerKwh;
+  const perMsgBurger = state.metric === "carbon" ? co2PerMsg/b.co2eKg : waterPerMsg/b.waterLiters;
+  const messagesPerBurger = perMsgBurger > 0 ? 1/perMsgBurger : Infinity;
+
+  const monthsPerBurger = burgers > 0 ? 1/burgers : Infinity;
+
+  return { m, b, monthlyMessages, monthlyKwh, co2kg, waterL,
+           burgers, burgersCarbon, burgersWater,
+           messagesPerBurger, monthsPerBurger,
+           co2PerMsg, waterPerMsg, kwhPerMsg };
+}
+
+/* ============================================================
+   ANIMATED NUMBER
+   ============================================================ */
+function animateNumber(el, to, render){
+  const from = parseFloat(el.dataset.cur || "0") || 0;
+  el.dataset.cur = to;
+  if(reduceMotion()){ el.textContent = render(to); return; }
+  const start = performance.now();
+  const dur = 650;
+  function tick(now){
+    const t = Math.min(1,(now-start)/dur);
+    const e = 1-Math.pow(1-t,3);
+    const v = from + (to-from)*e;
+    el.textContent = render(v);
+    if(t < 1) requestAnimationFrame(tick);
+    else el.textContent = render(to);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+const RING_LEN = 2 * Math.PI * 90;
+
+function pickRoast(burgers){
+  const r = DATA.funnyCopy.verdictRoasts;
+  // escalating savagery as the burger count shrinks; deterministic by magnitude
+  if(burgers >= 1)      return r[6]; // you actually crossed a whole burger
+  if(burgers >= 0.5)    return r[5]; // half a burger, eco-villain
+  if(burgers >= 0.1)    return r[4]; // heavy usage = a garnish
+  if(burgers >= 0.02)   return r[3]; // planet owes you a refund
+  if(burgers >= 0.005)  return r[2]; // heat death of the universe
+  if(burgers >= 0.0005) return r[1]; // indistinguishable from zero
+  return r[0];                        // less than one bite
+}
+
+function metricWord(){ return state.metric === "carbon" ? "carbon" : "water"; }
+
+function render(){
+  const c = compute();
+
+  // big number
+  animateNumber($("#bigNum"), c.burgers, v => {
+    if(v <= 0) return "0";
+    if(v >= 1000) return fmtBig(v);
+    if(v >= 1) return fmt(v,2);
+    if(v >= 0.001) return fmt(v,4);
+    return v.toExponential(2);
+  });
+  if(!reduceMotion()){ $("#bigNum").parentElement.classList.remove("flash"); void $("#bigNum").offsetWidth; $("#bigNum").parentElement.classList.add("flash"); }
+
+  $("#bigSub").textContent = `${c.b.name.toLowerCase()}s of ${metricWord()}, per month`;
+  $("#resultLabel").textContent = `Your monthly AI habit on ${c.m.name} equals…`;
+
+  // ring
+  const frac = Math.max(0, Math.min(1, c.burgers));
+  $("#ring").style.strokeDashoffset = (RING_LEN * (1 - frac)).toFixed(1);
+  $("#ring").setAttribute("stroke-dasharray", RING_LEN.toFixed(1));
+
+  // fraction pill
+  if(c.burgers <= 0){
+    $("#fraction").textContent = `0 burgers — you haven't even turned it on yet`;
+  } else if(c.burgers >= 1){
+    $("#fraction").textContent = `🎉 ${fmt(c.burgers,1)} whole burgers — finally a real number`;
+  } else {
+    const oneIn = Math.round(1/c.burgers);
+    $("#fraction").textContent = `≈ 1⁄${fmtBig(oneIn)} of a single ${c.b.name.toLowerCase()}`;
+  }
+
+  // killer line
+  const kEl = $("#killer");
+  if(state.metric === "carbon"){
+    kEl.innerHTML = `To equal <b>one ${c.b.name.toLowerCase()}</b>, you'd need to send <b>${fmtBig(c.messagesPerBurger)}</b> messages on ${c.m.name}.<br>At your pace, that's <b>one burger every ${humanDuration(c.monthsPerBurger)}</b>.`;
+  } else {
+    kEl.innerHTML = `One ${c.b.name.toLowerCase()} drinks <b>${fmt(c.b.waterLiters,0)} L</b> of water. You'd hit that after <b>${fmtBig(c.messagesPerBurger)}</b> messages — <b>one burger every ${humanDuration(c.monthsPerBurger)}</b>.`;
+  }
+
+  // roast
+  $("#roast").textContent = pickRoast(c.burgers);
+
+  // stats
+  const co2disp = c.co2kg >= 1 ? fmt(c.co2kg,2)+" kg" : fmt(c.co2kg*1000,0)+" g";
+  const statsHtml = [
+    {k:"Energy / month", v:fmt(c.monthlyKwh,c.monthlyKwh<1?3:2), u:"kWh"},
+    {k:"CO₂e / month", v:co2disp.split(" ")[0], u:co2disp.split(" ")[1]},
+    {k:"Water / month", v: c.waterL>=1000?fmt(c.waterL/1000,2):fmt(c.waterL,1), u: c.waterL>=1000?"m³":"liters"},
+  ].map(s=>`<div class="stat"><div class="k">${s.k}</div><div class="v">${s.v} <span class="u">${s.u}</span></div></div>`).join("");
+  $("#stats").innerHTML = statsHtml;
+
+  // equivalences
+  renderEquivs(c);
+
+  // comparison chart
+  renderChart();
+
+  // receipts per-msg
+  $("#perMsg").textContent = `${fmt(c.kwhPerMsg*1000,3)} Wh → ${fmt(c.co2PerMsg*1000,3)} g CO₂e → ${fmt(c.waterPerMsg,3)} L water`;
+
+  // share link
+  buildShare(c);
+}
+
+function renderEquivs(c){
+  const E = DATA.equivalences;
+  let items = [];
+  if(state.metric === "carbon"){
+    $("#equivLab").textContent = "…that same monthly carbon is also:";
+    const km = c.co2kg / E.kgCo2PerKmCar;
+    const kettles = c.co2kg / E.kgCo2PerKettleBoil;
+    const searches = (c.monthlyKwh*1000) / E.whPerGoogleSearch;
+    const phones = c.monthlyKwh / E.kwhPerPhoneCharge;
+    items = [
+      {em:"🚗", n:fmt(km, km<1?2:1), t:`km of driving`},
+      {em:"☕", n:fmtBig(Math.round(kettles)), t:`kettles boiled`},
+      {em:"🔍", n:fmtBig(Math.round(searches)), t:`Google searches`},
+      {em:"📱", n:fmtBig(Math.round(phones)), t:`phone charges`},
+    ];
+  } else {
+    $("#equivLab").textContent = "…that same monthly water is also:";
+    const showers = c.waterL / E.litersPerShower;
+    const flushes = c.waterL / E.litersPerFlush;
+    items = [
+      {em:"🚿", n:showers<1?fmt(showers,2):fmt(showers,1), t:`showers`},
+      {em:"🚽", n:flushes<1?fmt(flushes,2):fmt(flushes,1), t:`toilet flushes`},
+      {em:"🥤", n:fmt(c.waterL/0.5,0), t:`sips (½L)`},
+    ];
+  }
+  $("#equivs").innerHTML = items.map(i=>`<span class="equiv"><span class="e-em">${i.em}</span><span class="e-n">${i.n}</span> ${i.t}</span>`).join("");
+}
+
+function renderChart(){
+  $("#cmpMetricWord").textContent = metricWord();
+  // monthly footprint per model, in burgers, using current usage + metric + region + burger
+  const b = burger();
+  const rows = DATA.models.map(m=>{
+    let kwh;
+    if(state.usageMode === "queries"){
+      kwh = state.queriesPerDay * DAYS_PER_MONTH * (m.whPerQuery/1000);
+    } else {
+      kwh = (state.tokensPerMonth/1000) * (m.whPer1kTokens/1000);
+    }
+    const co2 = kwh * (gridCO2()/1000);
+    const water = kwh * DATA.water.litersPerKwh;
+    const burgers = state.metric === "carbon" ? co2/b.co2eKg : water/b.waterLiters;
+    return {m, burgers};
+  });
+  // The full track width = ONE whole burger (unless some model heroically exceeds it).
+  const maxScale = Math.max(1, ...rows.map(r=>r.burgers));
+  const fmtBurg = v => v>=1?fmt(v,2):v>=0.001?fmt(v,4):v.toExponential(1);
+
+  // reference row: one whole burger
+  const refPct = (1/maxScale)*100;
+  let html = `<div class="bar-row ref">
+      <div class="bl">1 ${b.name}<span>the benchmark 🍔</span></div>
+      <div class="bar-track">
+        <div class="bar-fill refbar" style="width:${refPct}%"></div>
+        <span class="bar-val" style="color:#fff;${refPct>70?'':'color:var(--ink)'}">1.00 🍔</span>
+      </div>
+    </div>`;
+
+  html += rows.map(r=>{
+    const pct = Math.max(0.5,(r.burgers/maxScale)*100);
+    const isSel = r.m.id === state.modelId;
+    return `<div class="bar-row"${isSel?' aria-current="true"':''}>
+      <div class="bl">${r.m.name}${isSel?' <b class="you">◀ you</b>':''}<span>${r.m.vendor}</span></div>
+      <div class="bar-track">
+        <div class="bar-fill ${isSel?"sel":""}" style="width:${pct}%"></div>
+        <span class="bar-val">${fmtBurg(r.burgers)} 🍔</span>
+      </div>
+    </div>`;
+  }).join("");
+  $("#bars").innerHTML = html;
+
+  const worst = rows.reduce((a,b)=>b.burgers>a.burgers?b:a);
+  const word = metricWord();
+  $("#chartNote").textContent = worst.burgers < 1
+    ? `Top bar = one whole ${b.name.toLowerCase()}. Even the thirstiest model here (${worst.m.name}) burns just ${fmtBurg(worst.burgers)} of it in ${word} over your entire month. Every other bar is a rounding error.`
+    : `At this usage even AI finally crosses a whole burger — ${worst.m.name} hits ${fmtBurg(worst.burgers)}. Took a lot of typing, didn't it?`;
+}
+
+/* ============================================================
+   SHARE
+   ============================================================ */
+function buildShare(c){
+  const oneIn = c.burgers>0 ? fmtBig(Math.round(1/c.burgers)) : "∞";
+  const metric = metricWord();
+  window.__caption = c.burgers>=1
+    ? `Plot twist 🍔🤖 — a WHOLE month of ${c.m.name} works out to ${fmt(c.burgers,1)} hamburgers' worth of ${metric}. Turns out you have to genuinely try to out-pollute a cheeseburger. Find your own number at Hamburgers vs AI:`
+    : `I ran the numbers 🍔🤖 — a whole month of ${c.m.name} = the ${metric} of about 1/${oneIn} of ONE hamburger. I'd have to chat for ${humanDuration(c.monthsPerBurger)} straight to equal a single burger. Find your number at Hamburgers vs AI:`;
+}
+
+function shareLines(c){
+  const oneIn = c.burgers>0 ? fmtBig(Math.round(1/c.burgers)) : "∞";
+  const metric = metricWord();
+  if(c.burgers >= 1) return {
+    kicker:`A whole month of ${c.m.name} · ${metric}`,
+    big:`= ${fmt(c.burgers,1)} 🍔`,
+    sub:`At this rate you actually have to TRY to out-pollute a burger.`
+  };
+  return {
+    kicker:`A whole month of ${c.m.name} · ${metric}`,
+    big:`≈ 1/${oneIn} 🍔`,
+    sub:`You'd have to chat for ${humanDuration(c.monthsPerBurger)} to equal ONE hamburger.`
+  };
+}
+
+function wrapText(ctx, text, cx, y, maxW, lh){
+  const words = text.split(" "); let line=""; const lines=[];
+  for(const w of words){ const t = line ? line+" "+w : w; if(ctx.measureText(t).width > maxW && line){ lines.push(line); line=w; } else line=t; }
+  if(line) lines.push(line);
+  lines.forEach((ln,i)=>ctx.fillText(ln, cx, y+i*lh));
+  return lines.length;
+}
+
+function drawShareCard(){
+  const c = compute(), L = shareLines(c);
+  const cv = $("#shareCanvas"), x = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  x.clearRect(0,0,W,H);
+  // background
+  x.fillStyle = "#FFF6E9"; x.fillRect(0,0,W,H);
+  // faint decorative emoji
+  x.save(); x.globalAlpha = 0.06; x.textAlign="center"; x.textBaseline="middle";
+  x.font = "240px serif"; x.fillText("🍔", 130, H-90); x.fillText("🤖", W-130, 140); x.restore();
+  // top stripes
+  x.fillStyle = "#E23B2E"; x.fillRect(0,0,W,16);
+  x.fillStyle = "#FFC233"; x.fillRect(0,16,W,6);
+  // brand
+  x.textAlign="center"; x.textBaseline="alphabetic";
+  x.fillStyle="#B62A20"; x.font="bold 27px Arial,Helvetica,sans-serif";
+  x.fillText("🍔  HAMBURGERS  vs  AI  🤖", W/2, 84);
+  // model / metric line
+  x.fillStyle="#211A14"; x.font="600 32px Arial,Helvetica,sans-serif";
+  x.fillText(L.kicker, W/2, 196);
+  // big headline (auto-fit)
+  let fs = 104; x.font = `900 ${fs}px "Arial Black",Arial,sans-serif`;
+  while(x.measureText(L.big).width > W-140 && fs > 44){ fs -= 4; x.font = `900 ${fs}px "Arial Black",Arial,sans-serif`; }
+  x.fillStyle = "#E23B2E"; x.fillText(L.big, W/2, 320);
+  // sub line
+  x.fillStyle="#211A14"; x.font="600 33px Arial,Helvetica,sans-serif";
+  wrapText(x, L.sub, W/2, 400, W-150, 44);
+  // divider
+  x.strokeStyle="#EADFCB"; x.lineWidth=2; x.beginPath(); x.moveTo(60,H-92); x.lineTo(W-60,H-92); x.stroke();
+  // footer
+  x.textAlign="left"; x.fillStyle="#211A14"; x.font="bold 25px Arial,Helvetica,sans-serif";
+  x.fillText("Made by Pawan Seshadri Venkatesh", 60, H-50);
+  x.textAlign="right"; x.fillStyle="#5C5046"; x.font="19px Arial,Helvetica,sans-serif";
+  x.fillText("🔬 honest, cited estimates — just for fun", W-60, H-50);
+}
+
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(window.__tt); window.__tt = setTimeout(()=>t.classList.remove("show"),2200);
+}
+
+/* ============================================================
+   BUILD STATIC UI
+   ============================================================ */
+function markPressed(buttons, activeEl){
+  buttons.forEach(b=>{ const on = b===activeEl; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on?"true":"false"); });
+}
+function buildModels(){
+  const host = $("#models");
+  host.setAttribute("role","group"); host.setAttribute("aria-label","Choose an AI model");
+  host.innerHTML = DATA.models.map(m=>`
+    <button class="model ${m.id===state.modelId?"on":""} ${m.tier==="reasoning"?"reasoning":""}" data-id="${m.id}" aria-pressed="${m.id===state.modelId}" aria-label="${m.name}, ${m.vendor}, ${m.whPerQuery} watt-hours per message" title="${m.note.replace(/"/g,'&quot;')}">
+      <span class="pick" aria-hidden="true"></span>
+      <div class="vendor">${m.vendor}${m.tier?` · ${m.tier}`:""}</div>
+      <div class="mname">${m.name}</div>
+      <div class="wh">${m.tier==="reasoning"?"⚡ ":""}${m.whPerQuery} Wh / msg</div>
+    </button>`).join("");
+  document.querySelectorAll(".model").forEach(el=>el.addEventListener("click",()=>{
+    state.modelId = el.dataset.id; syncModelUI(); render();
+  }));
+}
+function syncModelUI(){
+  const cards = document.querySelectorAll(".model");
+  cards.forEach(el=>{ const on = el.dataset.id===state.modelId; el.classList.toggle("on", on); el.setAttribute("aria-pressed", on?"true":"false"); });
+}
+
+function buildBurgerKind(){
+  const host = $("#burgerKind");
+  host.setAttribute("role","group"); host.setAttribute("aria-label","Compare against which burger");
+  host.innerHTML = DATA.burgers.map((b,i)=>{
+    const em = b.id==="beef"?"🍔":b.id==="chicken"?"🍗":"🥗";
+    const on = b.id===state.burgerId;
+    return `<button data-burger="${b.id}" class="${on?"on":""}" aria-pressed="${on}"><span aria-hidden="true">${em}</span> ${b.name}</button>`;
+  }).join("");
+  host.querySelectorAll("button").forEach(el=>el.addEventListener("click",()=>{
+    state.burgerId = el.dataset.burger;
+    markPressed(host.querySelectorAll("button"), el);
+    render();
+  }));
+}
+
+function buildPresets(){
+  render._presets = {
+    queries:[
+      {label:"😴 Casual · 10", v:10},
+      {label:"🙂 Daily · 50", v:50},
+      {label:"⚡ Power user · 200", v:200},
+      {label:"🤓 Vibe-coding · 1000", v:1000},
+    ],
+    tokens:[
+      {label:"📩 Light · 100k", v:100000},
+      {label:"📚 Regular · 1.5M", v:1500000},
+      {label:"🏗️ Heavy · 10M", v:10000000},
+      {label:"🏢 Enterprise · 100M", v:100000000},
+    ]
+  };
+  renderPresets();
+}
+function renderPresets(){
+  const ps = render._presets[state.usageMode];
+  $("#presets").innerHTML = ps.map(p=>`<button class="preset" data-v="${p.v}">${p.label}</button>`).join("");
+  $("#presets").querySelectorAll(".preset").forEach(el=>el.addEventListener("click",()=>{
+    setUsage(parseFloat(el.dataset.v));
+  }));
+}
+
+function buildCites(){
+  $("#cites").innerHTML = DATA.citations.map(c=>`
+    <div class="cite"><div class="ct">${c.label}</div><div class="cs">${c.source}</div>${c.url?`<a href="${c.url}" target="_blank" rel="noopener">${c.url}</a>`:""}</div>`).join("");
+}
+function buildModelTable(){
+  const badge = b => {
+    const c = b==="measured" ? "#62AE3F" : b==="benchmark" ? "#0FB5A6" : "#FFC233";
+    const t = b==="measured" ? "MEASURED" : b==="benchmark" ? "BENCHMARK" : "ESTIMATE";
+    return `<span style="font-family:var(--mono);font-size:9.5px;font-weight:700;background:${c};color:#10231f;padding:2px 6px;border-radius:5px;white-space:nowrap">${t}</span>`;
+  };
+  $("#modelTable").innerHTML =
+    `<p style="margin-bottom:12px">Watt-hours per message / per 1,000 tokens — each with its basis &amp; source:</p>` +
+    `<div style="display:grid;gap:9px">` +
+    DATA.models.map(m=>`<div style="border-bottom:1px solid rgba(255,255,255,.12);padding:8px 0">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline">
+        <span><b>${m.name}</b> <span style="color:#C9BBA6">· ${m.vendor}</span> ${badge(m.basis||"estimate")}</span>
+        <span style="font-family:var(--mono);color:var(--mustard);white-space:nowrap;text-align:right">${m.whPerQuery} Wh<span style="color:#A99B86"> · ${m.whPer1kTokens}/1k</span></span>
+      </div>
+      <div style="font-size:12px;color:#A99B86;line-height:1.45;margin-top:4px">${m.note}${m.sourceUrl?` <a href="${m.sourceUrl}" target="_blank" rel="noopener" title="${(m.sourceLabel||'').replace(/"/g,'&quot;')}" style="color:var(--mustard);white-space:nowrap">source ↗</a>`:""}</div>
+    </div>`).join("") + `</div>` +
+    `<p style="margin-top:14px;font-size:13px;color:#C9BBA6;line-height:1.6"><b style="color:#fff">Why the numbers vary so much:</b> As of June 2026 only Google publishes a <i>measured</i> per-query figure (Gemini, 0.24 Wh). Everyone else discloses nothing, so their numbers are independent estimates or third-party benchmarks (Epoch AI, Jegham et al.) with wide error bars — which is why an estimate scaled from a verbose benchmark (Claude Opus) can read heavier than one scaled from an optimized baseline (GPT-5.5). <b style="color:#fff">Reasoning / "thinking" tiers (⚡) burn several× a standard query</b> — we include them on purpose, and even those stay well under a burger at normal use.</p>`;
+}
+function buildMethod(){ $("#methodNote").textContent = DATA.methodologyNote; }
+
+function buildTicker(){
+  const ems = ["🍔","🤖","🍟","💧","⚡","🐄","🥤"];
+  const oneSet = DATA.funnyCopy.punchlines.map((p,i)=>
+    `<span class="ticker-item">${p}<span class="sep">${ems[i%ems.length]}</span></span>`).join("");
+  // duplicate for a seamless -50% loop
+  $("#tickerTrack").innerHTML = oneSet + oneSet;
+}
+
+/* ============================================================
+   USAGE INPUT WIRING
+   ============================================================ */
+// tokens slider uses a LOGARITHMIC position track (0–1000) so the realistic
+// range (100k–10M) isn't crushed into the leftmost few pixels.
+const TOK_MIN = 10000, TOK_MAX = 200000000;
+const TOK_LOGMIN = Math.log10(TOK_MIN), TOK_LOGMAX = Math.log10(TOK_MAX);
+function snapNice(v){ if(v<=0) return 0; const mag = Math.pow(10, Math.floor(Math.log10(v))); const step = mag/10; return Math.round(v/step)*step; }
+function tokPosToVal(pos){ pos = Math.max(0, Math.min(1000, pos)); return snapNice(Math.pow(10, TOK_LOGMIN + (pos/1000)*(TOK_LOGMAX-TOK_LOGMIN))); }
+function tokValToPos(v){ v = Math.max(TOK_MIN, Math.min(TOK_MAX, v||TOK_MIN)); return (Math.log10(v)-TOK_LOGMIN)/(TOK_LOGMAX-TOK_LOGMIN)*1000; }
+
+function rangeConfig(){
+  return state.usageMode === "queries" ? {min:1, max:2000} : {min:TOK_MIN, max:TOK_MAX};
+}
+function setUsage(v){
+  const cfg = rangeConfig();
+  v = Math.round(Math.min(cfg.max, Math.max(cfg.min, v||0)));   // clamp to the active range
+  if(state.usageMode === "queries"){ state.queriesPerDay = v; }
+  else { state.tokensPerMonth = v; }
+  syncUsageUI(); render();
+}
+function syncUsageUI(){
+  const range = $("#usageRange"), num = $("#usageNum");
+  const val = state.usageMode==="queries" ? state.queriesPerDay : state.tokensPerMonth;
+  let fillPct;
+  if(state.usageMode==="queries"){
+    const cfg = rangeConfig();
+    range.min = cfg.min; range.max = cfg.max; range.step = 1;
+    range.value = Math.min(cfg.max, Math.max(cfg.min, val));
+    fillPct = ((range.value - cfg.min)/(cfg.max - cfg.min))*100;
+  } else {
+    range.min = 0; range.max = 1000; range.step = 1;
+    const pos = tokValToPos(val); range.value = pos; fillPct = (pos/1000)*100;
+  }
+  range.style.setProperty("--fill", fillPct.toFixed(2)+"%");
+  const unit = state.usageMode==="queries" ? "messages per day" : "tokens per month";
+  const shown = state.usageMode==="queries" ? val : val.toLocaleString("en-US");
+  range.setAttribute("aria-label", "Usage: "+unit);
+  range.setAttribute("aria-valuetext", shown+" "+unit);
+  num.setAttribute("aria-label", "Usage amount, "+unit);
+  // never rewrite the field while the user is typing in it (caret jump / live commas)
+  if(document.activeElement !== num) num.value = shown;
+  $("#usageUnit").textContent = unit;
+  $("#modelHint").textContent = state.usageMode==="queries" ? "Wh per message" : "Wh per 1k tokens";
+}
+
+function wireUsage(){
+  $("#usageRange").addEventListener("input", e=>{
+    const pos = parseFloat(e.target.value);
+    setUsage(state.usageMode==="queries" ? pos : tokPosToVal(pos));
+  });
+  $("#usageNum").addEventListener("input", e=>{
+    const v = parseFloat(e.target.value.replace(/[^0-9.]/g,""));
+    if(!isNaN(v)) setUsage(v);
+  });
+  // reformat the field (commas, clamp) only once the user leaves it
+  $("#usageNum").addEventListener("blur", syncUsageUI);
+  $("#usageMode").querySelectorAll("button").forEach(el=>el.addEventListener("click",()=>{
+    state.usageMode = el.dataset.mode;
+    markPressed($("#usageMode").querySelectorAll("button"), el);
+    renderPresets(); syncUsageUI(); render();
+  }));
+  $("#metric").querySelectorAll("button").forEach(el=>el.addEventListener("click",()=>{
+    state.metric = el.dataset.metric;
+    markPressed($("#metric").querySelectorAll("button"), el);
+    render();
+  }));
+  $("#region").querySelectorAll("button").forEach(el=>el.addEventListener("click",()=>{
+    state.region = el.dataset.region;
+    markPressed($("#region").querySelectorAll("button"), el);
+    render();
+  }));
+}
+
+/* ============================================================
+   BURGER SVG  (hand-drawn, layered)
+   ============================================================ */
+function burgerSVG(){
+  return `
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="hamburger">
+  <defs>
+    <radialGradient id="bun" cx="38%" cy="30%" r="80%">
+      <stop offset="0%" stop-color="#F7C57C"/><stop offset="60%" stop-color="#E9A85B"/><stop offset="100%" stop-color="#C9863C"/>
+    </radialGradient>
+    <linearGradient id="patty" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6B3A20"/><stop offset="100%" stop-color="#3F2012"/>
+    </linearGradient>
+  </defs>
+  <!-- bottom bun -->
+  <path d="M28 150 q72 28 144 0 q4 14 -10 18 q-62 16 -124 0 q-14 -4 -10 -18z" fill="#D9994B" stroke="#7a4a1e" stroke-width="3"/>
+  <!-- patty -->
+  <rect x="26" y="128" width="148" height="24" rx="12" fill="url(#patty)" stroke="#2a1409" stroke-width="3"/>
+  <!-- cheese -->
+  <path d="M30 124 h140 l-14 18 l-16 -10 l-18 12 l-18 -12 l-18 12 l-18 -12 l-14 8 z" fill="#FFB022" stroke="#cf8400" stroke-width="2.5"/>
+  <!-- tomato -->
+  <ellipse cx="100" cy="118" rx="66" ry="12" fill="#E23B2E" stroke="#9c241a" stroke-width="2.5"/>
+  <!-- lettuce -->
+  <path d="M26 112 q12 -14 24 0 q12 -14 24 0 q12 -14 25 0 q12 -14 24 0 q12 -14 24 0 q9 8 0 12 q-72 14 -141 0 q-9 -4 0 -12z" fill="#62AE3F" stroke="#3c7a23" stroke-width="2.5"/>
+  <!-- top bun -->
+  <path d="M28 104 q72 -86 144 0 q-72 22 -144 0z" fill="url(#bun)" stroke="#7a4a1e" stroke-width="3"/>
+  <!-- sesame -->
+  <g fill="#FFF3DC" stroke="#d8b888" stroke-width="1">
+    <ellipse cx="78" cy="70" rx="5" ry="3" transform="rotate(-20 78 70)"/>
+    <ellipse cx="108" cy="62" rx="5" ry="3" transform="rotate(15 108 62)"/>
+    <ellipse cx="128" cy="78" rx="5" ry="3" transform="rotate(-10 128 78)"/>
+    <ellipse cx="92" cy="86" rx="5" ry="3" transform="rotate(25 92 86)"/>
+    <ellipse cx="64" cy="88" rx="5" ry="3" transform="rotate(10 64 88)"/>
+  </g>
+</svg>`;
+}
+
+/* ============================================================
+   FLOATING BACKGROUND BITS
+   ============================================================ */
+function buildBits(){
+  const host = $("#bgBits");
+  const toks = ["0101","1100","TOKEN","</>","11010","0x4A","def ai():","{ }","beef?","kWh","CO₂","💧"];
+  const ems = ["🍔","🍟","🤖","⚡","🐄","💬","🥤"];
+  let html = "";
+  for(let i=0;i<26;i++){
+    const left = (i*3.8 + (i*i)%17)%100;
+    const dur = 18 + (i%9)*3;
+    const delay = -(i*1.7);
+    const size = 11 + (i%4)*3;
+    const isEm = i%4===0;
+    const content = isEm ? ems[i%ems.length] : toks[i%toks.length];
+    html += `<span class="bit ${isEm?"em":""}" style="left:${left}%;animation-duration:${dur}s;animation-delay:${delay}s;font-size:${isEm?22:size}px">${content}</span>`;
+  }
+  host.innerHTML = html;
+}
+
+/* ============================================================
+   SHARE / COPY
+   ============================================================ */
+async function copyCaption(){
+  try{ await navigator.clipboard.writeText(window.__caption); toast("💬 Caption copied — paste it alongside your image"); }
+  catch(e){ toast("Copy failed — select & copy manually"); }
+}
+function closeModal(){ $("#shareModal").hidden = true; }
+function wireShare(){
+  $("#shareBtn").addEventListener("click", copyCaption);
+  $("#copyCaption").addEventListener("click", copyCaption);
+  $("#imgBtn").addEventListener("click", ()=>{ drawShareCard(); $("#shareModal").hidden = false; });
+  $("#shareClose").addEventListener("click", closeModal);
+  $("#shareModal").addEventListener("click", e=>{ if(e.target.id==="shareModal") closeModal(); });
+  document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("#shareModal").hidden) closeModal(); });
+  $("#dlCard").addEventListener("click", ()=>{
+    const a = document.createElement("a");
+    a.download = "hamburgers-vs-ai.png";
+    a.href = $("#shareCanvas").toDataURL("image/png");
+    a.click(); toast("⬇️ Image saved");
+  });
+  $("#copyCard").addEventListener("click", ()=>{
+    const cv = $("#shareCanvas");
+    if(!cv.toBlob || !navigator.clipboard || !window.ClipboardItem){ toast("Copy-image not supported here — use Download"); return; }
+    cv.toBlob(async b=>{ try{ await navigator.clipboard.write([new ClipboardItem({"image/png":b})]); toast("📋 Image copied — paste into your post"); }
+      catch(e){ toast("Copy-image blocked — use Download instead"); } });
+  });
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function init(){
+  $("#burgerIco").innerHTML = burgerSVG();
+  buildBits();
+  buildModels();
+  buildBurgerKind();
+  buildPresets();
+  buildCites();
+  buildModelTable();
+  buildMethod();
+  buildTicker();
+  wireUsage();
+  wireShare();
+  syncUsageUI();
+  render();
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
